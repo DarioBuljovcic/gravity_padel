@@ -1,8 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
+import { routing } from '@/i18n/routing';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { ChevronDown } from 'lucide-react';
 import {
   Popover,
@@ -18,14 +19,13 @@ const locales = [
 
 export default function LanguageSwitcher() {
   const router = useRouter();
+  const pathname = usePathname();
   const currentLocale = useLocale();
   const [open, setOpen] = useState(false);
 
   const changeLanguage = (locale: string) => {
-    // eslint-disable-next-line react-hooks/immutability
-    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; SameSite=Lax`;
     setOpen(false);
-    router.refresh();
+    router.replace(pathname, { locale: locale as (typeof routing.locales)[number] });
   };
 
   const activeLabel = locales.find((loc) => loc.code === currentLocale)?.label ?? 'SR';

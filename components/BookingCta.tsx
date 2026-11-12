@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { FadeIn } from './FadeIn';
 import { Sun, SunDim, Moon } from 'lucide-react';
-import { getTranslations } from '@/lib/i18n';
+import { getTranslations } from 'next-intl/server';
 
 const SunIcon = () => <Sun size={24} strokeWidth={1.5} />;
 const SunDimIcon = () => <SunDim size={24} strokeWidth={1.5} />;

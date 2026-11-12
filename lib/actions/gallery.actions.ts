@@ -1,22 +1,36 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, unstable_cache, updateTag } from "next/cache";
 import type { GalleryImage } from "@/lib/db";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth";
 
-export async function getGalleryImages(): Promise<GalleryImage[]> {
-  const { data, error } = await supabaseAdmin
-    .from("gallery")
-    .select("*")
-    .order("created_at", { ascending: false });
+// Cached across requests so public pages don't hit Supabase on every visit.
+// Admin mutations below call updateTag(GALLERY_TAG); the hourly revalidate only
+// covers edits made directly in the Supabase dashboard.
+const GALLERY_TAG = "gallery";
 
-  if (error) {
+const getGalleryImagesCached = unstable_cache(
+  async (): Promise<GalleryImage[]> => {
+    const { data, error } = await supabaseAdmin
+      .from("gallery")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  },
+  ["gallery:all"],
+  { tags: [GALLERY_TAG], revalidate: 3600 },
+);
+
+export async function getGalleryImages(): Promise<GalleryImage[]> {
+  try {
+    return await getGalleryImagesCached();
+  } catch (error) {
+    // Thrown inside the cached function so a failed query is never cached.
     console.error("Error fetching gallery images:", error);
     return [];
   }
-
-  return data ?? [];
 }
 
 export async function addGalleryImage(
@@ -36,8 +50,10 @@ export async function addGalleryImage(
     return null;
   }
 
+  updateTag(GALLERY_TAG);
   revalidatePath("/admin");
-  revalidatePath("/galerija");
+  revalidatePath("/[locale]", "page");
+  revalidatePath("/[locale]/galerija", "page");
 
   return data;
 }
@@ -85,6 +101,8 @@ export async function deleteGalleryImage(id: string): Promise<void> {
     throw new Error(dbError.message);
   }
 
+  updateTag(GALLERY_TAG);
   revalidatePath("/admin");
-  revalidatePath("/galerija");
+  revalidatePath("/[locale]", "page");
+  revalidatePath("/[locale]/galerija", "page");
 }

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { FadeIn } from './FadeIn';
 import { Users, Heart, Coffee, Car, ShowerHead, Calendar } from 'lucide-react';
-import { getTranslations } from '@/lib/i18n';
+import { getTranslations } from 'next-intl/server';
 
 
 // Inline SVGs for the icons
@@ -18,6 +18,9 @@ const RacketIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 19 2 22"></path><path d="M10.5 15.5a8 8 0 1 0-7-7"></path><path d="M7 6 4 9"></path><path d="M13 12l-3 3"></path><path d="M16 9l-3 3"></path><path d="M19 6l-3 3"></path><path d="M22 3l-3 3"></path></svg>
 );
 const CalendarIcon = () => <Calendar size={16} strokeWidth={2} />;
+
+// Each tile is a quarter of the left column: ~300px on desktop, half the viewport below lg.
+const ABOUT_TILE_SIZES = "(min-width: 1024px) 300px, 50vw";
 
 const About = async () => {
   const t = await getTranslations('About');
@@ -78,16 +81,16 @@ const About = async () => {
           {/* 2x2 Image Grid */}
           <div className="grid grid-cols-2 gap-4">
             <div className="relative aspect-[4/5] rounded-2xl overflow-hidden glass-dark border border-white/10">
-              <Image src={img1} alt="Gravity Padel" fill className="object-cover" />
+              <Image src={img1} alt="Gravity Padel" fill sizes={ABOUT_TILE_SIZES} className="object-cover" />
             </div>
             <div className="relative aspect-[4/5] rounded-2xl overflow-hidden glass-dark border border-white/10 mt-8">
-              <Image src={img2} alt="Gravity Padel" fill className="object-cover" />
+              <Image src={img2} alt="Gravity Padel" fill sizes={ABOUT_TILE_SIZES} className="object-cover" />
             </div>
             <div className="relative aspect-[4/5] rounded-2xl overflow-hidden glass-dark border border-white/10 -mt-8">
-              <Image src={img3} alt="Gravity Padel" fill className="object-cover" />
+              <Image src={img3} alt="Gravity Padel" fill sizes={ABOUT_TILE_SIZES} className="object-cover" />
             </div>
             <div className="relative aspect-[4/5] rounded-2xl overflow-hidden glass-dark border border-white/10">
-              <Image src={img4} alt="Gravity Padel" fill className="object-cover" />
+              <Image src={img4} alt="Gravity Padel" fill sizes={ABOUT_TILE_SIZES} className="object-cover" />
             </div>
           </div>
         </FadeIn>

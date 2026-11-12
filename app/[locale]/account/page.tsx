@@ -7,7 +7,7 @@ import { logoutAction } from "@/lib/actions/auth.actions";
 import { updateProfile } from "@/lib/actions/profile.actions";
 import { getAccountReservationHistory } from "@/lib/actions/reservation.actions";
 import { requireUserPage } from "@/lib/auth";
-import { getTranslations } from "@/lib/i18n";
+import { getTranslations } from 'next-intl/server';
 import { labelCourts, listCourts } from "@/lib/courts";
 import { canPlayerCancel } from "@/lib/reservations/domain";
 import { createClient } from "@/lib/supabase/server";

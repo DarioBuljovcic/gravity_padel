@@ -18,16 +18,16 @@ export const SocialIcons = () => {
 
     return (
         <>
-            <Link href="https://www.instagram.com/padel.gravity/" target="_blank" className="hover:text-white transition-colors">
+            <Link href="https://www.instagram.com/padel.gravity/" aria-label="Instagram" target="_blank" className="hover:text-white transition-colors">
                 <InstagramIcon />
             </Link>
-            <Link href="https://www.tiktok.com/@padel.gravity" target="_blank" className="hover:text-white transition-colors">
+            <Link href="https://www.tiktok.com/@padel.gravity" aria-label="TikTok" target="_blank" className="hover:text-white transition-colors">
                 <TikTokIcon />
             </Link>
-            <Link href="tel:+381606558559" className="hover:text-white transition-colors">
+            <Link href="tel:+381606558559" aria-label="Phone: +381 60 655 8559" className="hover:text-white transition-colors">
                 <Phone size={18} />
             </Link>
-            <Link href="https://www.facebook.com/padel.gravity024" target="_blank" className="hover:text-white transition-colors">
+            <Link href="https://www.facebook.com/padel.gravity024" aria-label="Facebook" target="_blank" className="hover:text-white transition-colors">
                 <FacebookIcon />
             </Link>
         </>

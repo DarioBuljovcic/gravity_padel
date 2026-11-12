@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
-import { Syne, Geist, Inter } from "next/font/google";
-import "./globals.css";
+import { Syne, Inter } from "next/font/google";
+import "../globals.css";
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages } from '@/lib/i18n';
+import { hasLocale } from 'next-intl';
+import { setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { routing } from '@/i18n/routing';
 import { cn } from "@/lib/utils";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
 const syne = Syne({
   variable: "--font-syne",
-  subsets: ["latin"],
-});
-
-const geist = Geist({
-  variable: "--font-geist",
   subsets: ["latin"],
 });
 
@@ -80,20 +78,27 @@ export const metadata: Metadata = {
   },
 };
 
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
 export default async function RootLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }>) {
-  const locale = await getLocale();
-  const messages = await getMessages(locale);
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
 
   return (
     <html lang={locale} className={cn("font-sans", inter.variable)}>
       <body
-        className={`${syne.variable} ${geist.variable} font-sans antialiased bg-black text-white selection:bg-lime-400 selection:text-black`}
+        className={`${syne.variable} font-sans antialiased bg-black text-white selection:bg-lime-400 selection:text-black`}
       >
-        <NextIntlClientProvider messages={messages} locale={locale}>
+        <NextIntlClientProvider>
           {children}
         </NextIntlClientProvider>
       </body>

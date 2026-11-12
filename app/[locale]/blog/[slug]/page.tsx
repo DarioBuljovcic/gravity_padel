@@ -2,27 +2,30 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getBlogBySlug, getBlogs } from "@/lib/actions/blog.actions";
+import { setRequestLocale } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 import Footer from "@/components/Footer";
 
 type Props = {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 };
 
 // Generate static params for known slugs at build time
 export async function generateStaticParams() {
   try {
     const blogs = await getBlogs();
-    return blogs.map((blog) => ({ slug: blog.slug }));
+    return routing.locales.flatMap((locale) =>
+      blogs.map((blog) => ({ locale, slug: blog.slug })),
+    );
   } catch {
     // Dynamic rendering still serves posts when Supabase is unavailable at build time.
     return [];
   }
 }
 
-export const revalidate = 3600;
-
 export default async function BlogPostPage({ params }: Props) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
   const blog = await getBlogBySlug(slug);
 
   if (!blog) notFound();

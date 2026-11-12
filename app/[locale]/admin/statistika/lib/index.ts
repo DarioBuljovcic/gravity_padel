@@ -21,6 +21,7 @@ export {
   getHighestDailyRevenue,
   getHighestEntry,
   formatStatisticsPeriodLabel,
+  getPreviousStatisticsPeriodReference,
   getReservationsInMonth,
   getStatisticsPeriod,
   toPackageGroupStatistics,

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getBlogs } from "@/lib/actions/blog.actions";
+import { setRequestLocale } from "next-intl/server";
 import Footer from "@/components/Footer";
 
-export const revalidate = 3600; // ISR: revalidate every 60s
-
-export default async function BlogPage() {
+export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const blogs = await getBlogs();
 
   return (
@@ -64,6 +65,7 @@ export default async function BlogPage() {
                         src={blog.image_url}
                         alt={blog.title}
                         fill
+                        sizes="(min-width: 768px) 280px, 100vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     </div>

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, unstable_cache, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Blog } from "@/lib/db";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -18,34 +18,65 @@ function slugify(title: string): string {
 }
 
 // ─── Public reads ─────────────────────────────────────────────────────────────
+// Cached across requests so public pages don't hit Supabase on every visit.
+// Admin mutations below call updateTag(BLOGS_TAG); the hourly revalidate only
+// covers edits made directly in the Supabase dashboard.
+
+const BLOGS_TAG = "blogs";
+const BLOGS_CACHE = { tags: [BLOGS_TAG], revalidate: 3600 };
+
+const getBlogsCached = unstable_cache(
+  async (): Promise<Blog[]> => {
+    const { data, error } = await supabaseAdmin
+      .from("blogs")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  },
+  ["blogs:all"],
+  BLOGS_CACHE,
+);
+
+const getLatestBlogsCached = unstable_cache(
+  async (limit: number): Promise<Blog[]> => {
+    const { data, error } = await supabaseAdmin
+      .from("blogs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  },
+  ["blogs:latest"],
+  BLOGS_CACHE,
+);
+
+const getBlogBySlugCached = unstable_cache(
+  async (slug: string): Promise<Blog | null> => {
+    const { data, error } = await supabaseAdmin
+      .from("blogs")
+      .select("*")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return data;
+  },
+  ["blogs:by-slug"],
+  BLOGS_CACHE,
+);
 
 export async function getBlogs(): Promise<Blog[]> {
-  const { data, error } = await supabaseAdmin
-    .from("blogs")
-    .select("*")
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(error.message);
-  return data ?? [];
+  return getBlogsCached();
 }
 
 export async function getLatestBlogs(limit = 3): Promise<Blog[]> {
-  const { data, error } = await supabaseAdmin
-    .from("blogs")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) throw new Error(error.message);
-  return data ?? [];
+  return getLatestBlogsCached(limit);
 }
 
 export async function getBlogBySlug(slug: string): Promise<Blog | null> {
-  const { data, error } = await supabaseAdmin
-    .from("blogs")
-    .select("*")
-    .eq("slug", slug)
-    .single();
-  if (error) return null;
-  return data;
+  // A lookup failure is treated as "not found" (as before), but is not cached.
+  return getBlogBySlugCached(slug).catch(() => null);
 }
 
 export async function getBlogById(id: string): Promise<Blog | null> {
@@ -88,7 +119,10 @@ export async function createBlogFormAction(
     return { error: error.message };
   }
 
-  revalidatePath("/blog");
+  updateTag(BLOGS_TAG);
+  revalidatePath("/[locale]", "page");
+  revalidatePath("/[locale]/blog", "page");
+  revalidatePath("/[locale]/blog/[slug]", "page");
   revalidatePath("/admin");
   redirect("/admin");
 }
@@ -123,7 +157,10 @@ export async function updateBlogFormAction(
 
   if (error) return { error: error.message };
 
-  revalidatePath("/blog");
+  updateTag(BLOGS_TAG);
+  revalidatePath("/[locale]", "page");
+  revalidatePath("/[locale]/blog", "page");
+  revalidatePath("/[locale]/blog/[slug]", "page");
   revalidatePath("/admin");
   redirect("/admin");
 }
@@ -132,7 +169,10 @@ export async function deleteBlog(id: string): Promise<void> {
   await requireAdmin();
   const { error } = await supabaseAdmin.from("blogs").delete().eq("id", id);
   if (error) throw new Error(error.message);
-  revalidatePath("/blog");
+  updateTag(BLOGS_TAG);
+  revalidatePath("/[locale]", "page");
+  revalidatePath("/[locale]/blog", "page");
+  revalidatePath("/[locale]/blog/[slug]", "page");
   revalidatePath("/admin");
 }
 

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { FadeIn } from './FadeIn';
 import { Play, Sun, MapPin, Users, Calendar, Tag, Megaphone, ArrowRight } from 'lucide-react';
-import { getTranslations } from '@/lib/i18n';
+import { getTranslations } from 'next-intl/server';
 import CTAButton from './CTAButton';
 
 

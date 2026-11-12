@@ -2,7 +2,7 @@ import Navbar from "@/components/navigation/Navbar";
 import Footer from "@/components/Footer";
 import BookingWizard from "./BookingWizard";
 import { getCurrentUser } from "@/lib/auth";
-import { getTranslations } from "@/lib/i18n";
+import { getTranslations } from 'next-intl/server';
 import { labelCourts, listCourts } from "@/lib/courts";
 import { createClient } from "@/lib/supabase/server";
 

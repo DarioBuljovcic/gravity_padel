@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getGalleryImages } from "@/lib/actions/gallery.actions";
 import { FadeIn } from "./FadeIn";
-import { getTranslations } from '@/lib/i18n';
+import { getTranslations } from 'next-intl/server';
 
 
 const ArrowRightIcon = () => (
@@ -17,6 +17,10 @@ const GALLERY_TILE_CLASS = [
   "hidden md:block md:col-span-1 md:row-span-1",
   "hidden md:block md:col-span-2 md:row-span-1",
 ] as const;
+
+// Tiles span one or two columns of a 3-column, max-w-7xl grid (single column on mobile).
+const GALLERY_NARROW_SIZES = "(min-width: 1280px) 410px, (min-width: 768px) 33vw, 100vw";
+const GALLERY_WIDE_SIZES = "(min-width: 1280px) 830px, (min-width: 768px) 66vw, 100vw";
 
 export default async function Gallery() {
   const t = await getTranslations('Gallery');
@@ -67,6 +71,7 @@ export default async function Gallery() {
                 src={image.url}
                 alt={image.alt || "Gravity Padel Gallery"}
                 fill
+                sizes={GALLERY_TILE_CLASS[index].includes("md:col-span-2") ? GALLERY_WIDE_SIZES : GALLERY_NARROW_SIZES}
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
               {index === 0 ? (

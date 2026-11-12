@@ -69,6 +69,11 @@ export function getStatisticsPeriod(reference: Date) {
   };
 }
 
+/** A moment inside the last completed period (the one before the period containing `now`). */
+export function getPreviousStatisticsPeriodReference(now = new Date()) {
+  return new Date(getStatisticsPeriod(now).start.getTime() - 1);
+}
+
 export function formatStatisticsPeriodLabel(reference: Date) {
   const { start, end } = getStatisticsPeriod(reference);
   const startLabel = formatInTimeZone(start, VENUE_TIME_ZONE, "d. LLLL", {

@@ -13,10 +13,11 @@ import type { ReservationStatisticsResponse } from "../types";
 import { calculateReservationStatistics } from "./calculate";
 import { getStatisticsPeriod } from "./period";
 
+/** Statistics for the period containing `reportReference`, compared with the period before it. */
 export async function getReservationStatistics(
-  now = new Date(),
+  reportReference = new Date(),
 ): Promise<ReservationStatisticsResponse> {
-  const reportPeriod = getStatisticsPeriod(now);
+  const reportPeriod = getStatisticsPeriod(reportReference);
   const comparisonPeriod = getStatisticsPeriod(
     new Date(reportPeriod.start.getTime() - 1),
   );
@@ -39,7 +40,10 @@ export async function getReservationStatistics(
     kind: "booking",
   });
 
-  const statistics = calculateReservationStatistics(reservations, now);
+  const statistics = calculateReservationStatistics(
+    reservations,
+    reportReference,
+  );
   const currency = reservations[0]?.price_currency ?? CURRENCY;
   const mostUsedCourtId = statistics.mostUsedCourt.courtId;
   const mostUsedCourt = mostUsedCourtId != null

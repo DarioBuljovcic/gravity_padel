@@ -1,10 +1,10 @@
-import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import type { NextRequest } from "next/server";
 import type { Database } from "./database.types";
 import { supabaseFetch } from "./fetch";
 
 export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const refreshedCookies: { name: string; value: string; options?: CookieOptions }[] = [];
 
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,20 +14,20 @@ export async function updateSession(request: NextRequest) {
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value),
-          );
-          response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
+            request.cookies.set(name, value);
+            refreshedCookies.push({ name, value, options });
           });
         },
       },
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return { response, user };
+  // Refreshes an expired session (and writes the new cookies via setAll).
+  // Unlike getUser(), getClaims() verifies the JWT locally when the project uses
+  // asymmetric signing keys, so most requests skip a round trip to Supabase Auth.
+  // Pages that authorize still call getUser()/requireAdmin() themselves.
+  await supabase.auth.getClaims();
+  // The caller copies refreshedCookies onto whatever response it returns.
+  return { refreshedCookies };
 }

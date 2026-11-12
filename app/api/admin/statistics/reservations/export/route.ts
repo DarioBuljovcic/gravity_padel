@@ -3,13 +3,19 @@ import { NextResponse } from "next/server";
 import {
   buildReservationStatisticsWorkbook,
   reservationStatisticsExportFilename,
-} from "@/app/admin/statistika/lib/export-reservation-statistics";
-import { getReservationStatistics } from "@/app/admin/statistika/lib";
+} from "@/app/[locale]/admin/statistika/lib/export-reservation-statistics";
+import {
+  getPreviousStatisticsPeriodReference,
+  getReservationStatistics,
+} from "@/app/[locale]/admin/statistika/lib";
 import { AuthenticationError } from "@/lib/auth";
 
 export async function GET() {
   try {
-    const statistics = await getReservationStatistics();
+    // The export always covers the last completed period, not the current one.
+    const statistics = await getReservationStatistics(
+      getPreviousStatisticsPeriodReference(),
+    );
     const buffer = await buildReservationStatisticsWorkbook(statistics);
     const filename = reservationStatisticsExportFilename(statistics.reportMonth);
 

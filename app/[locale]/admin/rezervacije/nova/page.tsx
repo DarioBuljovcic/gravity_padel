@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { requireAdminPage } from "@/lib/auth";
 import { labelCourts, listCourts, serbianCourtLabel } from "@/lib/courts";
-import BookingWizard from "@/app/rezervacija/BookingWizard";
+import BookingWizard from "@/app/[locale]/rezervacija/BookingWizard";
 
 export default async function NewAdminReservationPage() {
   await requireAdminPage();

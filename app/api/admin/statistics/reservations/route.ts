@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getReservationStatistics } from "@/app/admin/statistika/lib";
+import { getReservationStatistics } from "@/app/[locale]/admin/statistika/lib";
 import { AuthenticationError } from "@/lib/auth";
 
 export async function GET() {

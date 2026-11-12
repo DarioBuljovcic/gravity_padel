@@ -4,7 +4,7 @@ import { getLatestBlogs } from "@/lib/actions/blog.actions";
 
 import { FadeIn } from "./FadeIn";
 import { ArrowRight } from 'lucide-react';
-import { getTranslations } from '@/lib/i18n';
+import { getTranslations } from 'next-intl/server';
 
 
 
@@ -24,7 +24,7 @@ export async function LatestBlogs() {
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-transparent z-10"></div>
         <div className="absolute right-0 top-0 bottom-0 w-full md:w-1/2 opacity-30 md:opacity-100 mix-blend-overlay">
           {/* Placeholder for the racket/ball image */}
-          <Image src={bgImage} alt="Padel Racket" fill className="object-cover object-right" />
+          <Image src={bgImage} alt="Padel Racket" fill sizes="(min-width: 1280px) 640px, (min-width: 768px) 50vw, 100vw" className="object-cover object-right" />
         </div>
 
         <div className="relative z-20 max-w-xl space-y-6">
@@ -73,6 +73,7 @@ export async function LatestBlogs() {
                     src={blog.image_url || "https://lmfykqrzbcauxdybadfi.supabase.co/storage/v1/object/public/gallery-images/b640b619-2ff3-411b-9ac1-870e634b5cb8.webp"}
                     alt={blog.title}
                     fill
+                    sizes="(min-width: 1280px) 410px, (min-width: 768px) 33vw, 100vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-80" />
