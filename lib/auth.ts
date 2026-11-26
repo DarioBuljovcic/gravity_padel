@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -11,11 +12,12 @@ export class AuthenticationError extends Error {
   }
 }
 
-export async function getCurrentUser(): Promise<User | null> {
+// cache() dedupes within one request (Navbar, page and actions all ask).
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   return user;
-}
+});
 
 export async function requireUser(): Promise<User> {
   const user = await getCurrentUser();
@@ -23,7 +25,7 @@ export async function requireUser(): Promise<User> {
   return user;
 }
 
-export async function isAdmin(userId: string): Promise<boolean> {
+export const isAdmin = cache(async (userId: string): Promise<boolean> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_roles")
@@ -33,7 +35,7 @@ export async function isAdmin(userId: string): Promise<boolean> {
     .maybeSingle();
   if (error) throw new Error("Unable to verify admin access.");
   return Boolean(data);
-}
+});
 
 export async function requireAdmin(): Promise<User> {
   const user = await requireUser();
