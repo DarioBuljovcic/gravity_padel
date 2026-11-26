@@ -58,7 +58,7 @@ const About = async () => {
   return (
     <section id="about-us" className="relative py-20 lg:py-32 px-6 overflow-hidden bg-slate-950 border-t border-white/5">
       {/* Background Decorations */}
-      <div className="absolute inset-0 pointer-events-none">
+      <div className="absolute inset-0 pointer-events-none hidden md:block">
         <div className="absolute top-1/4 -right-20 w-96 h-96 bg-padel-blue/5 rounded-full blur-[120px]" />
         <div className="absolute bottom-1/4 -left-20 w-96 h-96 bg-primary-orange/5 rounded-full blur-[120px]" />
       </div>
